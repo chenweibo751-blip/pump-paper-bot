@@ -7,7 +7,7 @@ import { LAMPORTS_PER_SOL, runBot, type OrderInput } from './vendor/makefun-bot.
 
 const SOL = Number(LAMPORTS_PER_SOL);
 const MIN_STAKE = LAMPORTS_PER_SOL / 50n; // 0.02 SOL, above the 0.01 round-trip bar
-const MAX_STAKE = LAMPORTS_PER_SOL / 10n; // 0.25 SOL ceiling per coin
+const MAX_STAKE = LAMPORTS_PER_SOL / 5n; // 0.25 SOL ceiling per coin
 const TAKE_PROFIT = 1.25;
 const STOP_LOSS = 0.92;
 const TRAIL_ARM = 1.22;
