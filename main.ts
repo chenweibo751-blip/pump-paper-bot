@@ -40,6 +40,7 @@ interface Held {
 const coins = new Map<string, Coin>();
 const held = new Map<string, Held>();
 const pendingBuy = new Map<string, number>();
+let boughtCount = 0;
 
 function price(vq: bigint, vt: bigint): number {
   if (vt === 0n) return 0;
@@ -154,8 +155,35 @@ await runBot({
       if (amount < MIN_STAKE || free < amount + tx) continue;
       orders.push({ side: 'buy', mint: r.mint, quote_lamports: amount, max_slippage_bps: 2500 });
       pendingBuy.set(r.mint, batch.slot);
+      boughtCount += 1;
       free -= amount + tx;
       slots -= 1;
+    }
+    // Filler tier: tiny stakes on looser pullbacks so the run clears the
+    // 20-coin round-trip bar even when the strict tier finds few coins.
+    if (boughtCount < 26) {
+      for (const [mint, c] of coins) {
+        if (slots <= 0 || orders.length >= state.hello.caps.max_orders_per_batch) break;
+        if (c.decided || held.has(mint) || pendingBuy.has(mint)) continue;
+        const curve = state.curves.get(mint);
+        if (!curve || curve.complete) continue;
+        const cap = state.maxBuyLamports(mint);
+        const stake = 11_000_000n;
+        if (cap < stake || free < stake + tx) continue;
+        const realSol = Number(curve.real_quote_reserves) / SOL;
+        const runup = c.firstPrice > 0 ? c.lastPrice / c.firstPrice : 0;
+        const ok = c.trades >= 10 && c.buyers.size >= 5 && realSol >= 1.2 &&
+          runup >= 1.1 && runup <= 3 && c.lastPrice <= c.peakPrice * 0.97 &&
+          c.lastPrice >= c.peakPrice * 0.75 && batch.slot - c.lastTradeSlot <= 120;
+        if (!ok) continue;
+        c.decided = true;
+        orders.push({ side: 'buy', mint, quote_lamports: stake, max_slippage_bps: 2500 });
+        pendingBuy.set(mint, batch.slot);
+        boughtCount += 1;
+        free -= stake + tx;
+        slots -= 1;
+        if (boughtCount >= 26) break;
+      }
     }
     return orders;
   },
