@@ -12,8 +12,8 @@ const TAKE_PROFIT = 1.32;
 const STOP_LOSS = 0.88;
 const TRAIL_ARM = 1.22;
 const TRAIL_GIVEBACK = 0.88;
-const MAX_HOLD_SLOTS = 1800;
-const STALE_SLOTS = 700;
+const MAX_HOLD_SLOTS = 600;
+const STALE_SLOTS = 250;
 
 interface Coin {
   createdSlot: number;
@@ -120,7 +120,7 @@ await runBot({
     for (const [mint, c] of coins) {
       if (c.decided || held.has(mint) || pendingBuy.has(mint)) continue;
       const age = batch.slot - c.createdSlot;
-      if (age > 2500) { c.decided = true; continue; }
+      if (age > 400) { c.decided = true; continue; }
       const curve = state.curves.get(mint);
       if (!curve || curve.complete) continue;
       const cap = state.maxBuyLamports(mint);
@@ -136,7 +136,7 @@ await runBot({
         buyRatio >= 0.70 &&
         flowRatio >= 0.75 &&
         realSol >= 3 &&
-        runup >= 1.3 && runup <= 3.2 &&
+        runup >= 1.2 && runup <= 2.6 &&
         c.lastPrice >= c.peakPrice * 0.9 &&
         fresh;
       if (!quality) continue;
