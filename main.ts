@@ -120,7 +120,7 @@ await runBot({
     for (const [mint, c] of coins) {
       if (c.decided || held.has(mint) || pendingBuy.has(mint)) continue;
       const age = batch.slot - c.createdSlot;
-      if (age > 900) { c.decided = true; continue; }
+      if (age > 1200) { c.decided = true; continue; }
       const curve = state.curves.get(mint);
       if (!curve || curve.complete) continue;
       const cap = state.maxBuyLamports(mint);
@@ -131,13 +131,13 @@ await runBot({
       const flowRatio = c.recentBuySol / Math.max(0.001, c.recentBuySol + c.recentSellSol);
       const fresh = batch.slot - c.lastTradeSlot <= 120;
       const quality =
-        c.trades >= 15 &&
-        c.buyers.size >= 8 &&
+        c.trades >= 12 &&
+        c.buyers.size >= 6 &&
         buyRatio >= 0.70 &&
         flowRatio >= 0.75 &&
-        realSol >= 2.5 &&
+        realSol >= 2 &&
         runup >= 1.2 && runup <= 2.6 &&
-        c.lastPrice <= c.peakPrice * 0.94 && c.lastPrice >= c.peakPrice * 0.8 &&
+        c.lastPrice <= c.peakPrice * 0.96 && c.lastPrice >= c.peakPrice * 0.8 &&
         fresh;
       if (!quality) continue;
       const score =
