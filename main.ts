@@ -120,7 +120,7 @@ await runBot({
     for (const [mint, c] of coins) {
       if (c.decided || held.has(mint) || pendingBuy.has(mint)) continue;
       const age = batch.slot - c.createdSlot;
-      if (age > 900) { c.decided = true; continue; }
+      if (age > 1500) { c.decided = true; continue; }
       const curve = state.curves.get(mint);
       if (!curve || curve.complete) continue;
       const cap = state.maxBuyLamports(mint);
