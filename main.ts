@@ -7,9 +7,9 @@ import { LAMPORTS_PER_SOL, runBot, type OrderInput } from './vendor/makefun-bot.
 
 const SOL = Number(LAMPORTS_PER_SOL);
 const MIN_STAKE = LAMPORTS_PER_SOL / 50n; // 0.02 SOL, above the 0.01 round-trip bar
-const MAX_STAKE = LAMPORTS_PER_SOL / 10n; // 0.25 SOL ceiling per coin
-const TAKE_PROFIT = 1.32;
-const STOP_LOSS = 0.88;
+const MAX_STAKE = LAMPORTS_PER_SOL / 20n; // 0.25 SOL ceiling per coin
+const TAKE_PROFIT = 1.25;
+const STOP_LOSS = 0.92;
 const TRAIL_ARM = 1.22;
 const TRAIL_GIVEBACK = 0.88;
 const MAX_HOLD_SLOTS = 600;
@@ -131,11 +131,11 @@ await runBot({
       const flowRatio = c.recentBuySol / Math.max(0.001, c.recentBuySol + c.recentSellSol);
       const fresh = batch.slot - c.lastTradeSlot <= 120;
       const quality =
-        c.trades >= 20 &&
-        c.buyers.size >= 12 &&
+        c.trades >= 30 &&
+        c.buyers.size >= 18 &&
         buyRatio >= 0.70 &&
         flowRatio >= 0.75 &&
-        realSol >= 3 &&
+        realSol >= 5 &&
         runup >= 1.2 && runup <= 2.6 &&
         c.lastPrice >= c.peakPrice * 0.9 &&
         fresh;
