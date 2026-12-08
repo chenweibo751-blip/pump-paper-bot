@@ -137,7 +137,7 @@ await runBot({
         flowRatio >= 0.75 &&
         realSol >= 2 &&
         runup >= 1.2 && runup <= 2.6 &&
-        c.lastPrice <= c.peakPrice * 0.96 && c.lastPrice >= c.peakPrice * 0.8 &&
+        c.lastPrice <= c.peakPrice * 0.94 && c.lastPrice >= c.peakPrice * 0.8 &&
         fresh;
       if (!quality) continue;
       const score =
